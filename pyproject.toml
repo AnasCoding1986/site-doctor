@@ -1,7 +1,7 @@
 [project]
 name = "site-doctor"
 version = "0.1.0"
-description = "Add your description here"
+description = "Finds accessibility and SEO problems and has Gemini write the fixes"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -10,6 +10,13 @@ dependencies = [
     "httpx>=0.28.1",
     "python-dotenv>=1.2.2",
     "reportlab>=5.0.0",
-    "rich>=15.0.0",
     "streamlit>=1.58.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
 ]

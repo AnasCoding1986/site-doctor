@@ -1,0 +1,138 @@
+"""These tests run the real ADK runner with a stand-in model, so they need no API key."""
+
+import json
+from collections.abc import AsyncGenerator
+
+import httpx
+import pytest
+from google.adk.models import BaseLlm, LlmResponse
+from google.genai import types
+
+import agent
+from tools.analyze_tool import analyze_page
+from tools.fetch_tool import FetchError, fetch_page
+from tools.verify_tool import problem_with
+
+GOOD_PAGE = """<html lang="en"><head><title>Tea</title><meta name="description" content="Tea shop in Sylhet"></head>
+<body><h1>Tea shop</h1><img src="a.png" alt=""><a href="/menu">See the menu</a><style></style></body></html>"""
+BAD_PAGE = """<html><head><title>Tea</title></head><body><img src="/cup.png"><a href="/menu">click here</a>
+<p style="color:#aaa;background:#fff">Open daily</p></body></html>"""
+
+
+class FakeModel(BaseLlm):
+    model: str = "fake"
+    answer: str
+    requests: list = []
+
+    async def generate_content_async(self, llm_request, stream=False) -> AsyncGenerator[LlmResponse, None]:
+        self.requests.append(llm_request)
+        yield LlmResponse(content=types.Content(role="model", parts=[types.Part(text=self.answer)]))
+
+
+def fake(*fixes: tuple[int, str]) -> FakeModel:
+    return FakeModel(answer=json.dumps(
+        {"fixes": [{"issue_id": i, "fixed_html": html, "reason": "Because."} for i, html in fixes]}))
+
+
+@pytest.fixture
+def web(monkeypatch):
+    pages: dict[str, httpx.Response] = {}
+
+    def get(url, **_):
+        if url not in pages:
+            raise httpx.ConnectError("no such host")
+        response = pages[url]
+        response.request = httpx.Request("GET", url)
+        return response
+
+    monkeypatch.setattr(httpx, "get", get)
+    return pages
+
+
+def page(html: str) -> httpx.Response:
+    return httpx.Response(200, html=html)
+
+
+def kinds(html: str) -> list[str]:
+    return [v["type"] for v in analyze_page(html)]
+
+
+def test_good_page_has_no_issues_and_full_score():
+    assert analyze_page(GOOD_PAGE) == []
+    assert agent.evaluate([], [])["score_before"] == 100
+
+
+def test_bad_page_reports_each_problem():
+    assert kinds(BAD_PAGE) == [
+        "missing_alt_text", "missing_h1", "missing_meta_description", "poor_link_text", "missing_lang", "low_contrast"]
+
+
+def test_icon_link_with_a_label_is_fine():
+    assert "poor_link_text" not in kinds('<a href="/"><img src="l.png" alt="Home"></a><a href="/x" aria-label="Cart"></a>')
+
+
+def test_page_that_does_not_open_is_an_error_not_an_audit(web):
+    web["https://gone.test"] = httpx.Response(404)
+    with pytest.raises(FetchError, match="404"):
+        fetch_page("https://gone.test")
+    with pytest.raises(FetchError):
+        fetch_page("nowhere.test")
+
+
+def test_agent_writes_fixes_and_sees_the_image(web):
+    web["https://tea.test"] = page(BAD_PAGE)
+    web["https://tea.test/cup.png"] = httpx.Response(200, content=b"png", headers={"content-type": "image/png"})
+    model = fake((0, '<img src="/cup.png" alt="A cup of tea">'), (1, "<h1>Tea shop</h1>"),
+                 (3, '<a href="/menu">See the menu</a>'), (4, '<html lang="en"></html>'),
+                 (5, '<p style="color:#555;background:#fff">Open daily</p>'))
+    result = agent.audit("https://tea.test", model)
+    assert result["error"] is None and result["refused"] == []
+    assert len(result["suggestions"]) == 5
+    sent = [part for content in model.requests[-1].contents for part in content.parts]
+    assert any(part.inline_data and part.inline_data.data == b"png" for part in sent)
+
+
+def test_bad_fixes_are_refused_and_never_offered(web):
+    web["https://tea.test"] = page(BAD_PAGE)
+    model = fake((0, '<img src="/cup.png" alt="Tea" onerror="steal()">'), (1, "<h1>Tea</h1><script>x()</script>"),
+                 (3, '<a href="https://evil.test">See the menu</a>'), (4, "<html></html>"), (99, "<h1>x</h1>"))
+    result = agent.audit("https://tea.test", model)
+    assert result["suggestions"] == []
+    assert len(result["refused"]) == 4
+
+
+@pytest.mark.parametrize(("kind", "old", "new", "ok"), [
+    ("poor_link_text", '<a href="/x"><i class="i"></i></a>', '<a href="/x" aria-label="Cart"><i class="i"></i></a>', True),
+    ("poor_link_text", '<a href="/x">here</a>', '<a href="/x">Read more</a>', False),
+    ("low_contrast", '<p style="color:#aaa;background:#fff">Hi</p>', '<p style="color:#999;background:#fff">Hi</p>', False),
+    ("low_contrast", '<p style="color:#aaa;background:#fff">Hi</p>', '<p style="color:#555;background:#fff">Bye</p>', False),
+    ("missing_meta_description", "(none)", '<meta http-equiv="refresh" content="0;url=//evil.test">', False),
+    ("missing_h1", "(none)", '<h1 onclick="x()">Tea</h1>', False),
+])
+def test_fix_check(kind, old, new, ok):
+    assert (problem_with(kind, old, new) is None) == ok
+
+
+def test_unreadable_answer_keeps_the_issues(web):
+    web["https://tea.test"] = page(BAD_PAGE)
+    result = agent.audit("https://tea.test", FakeModel(answer="sorry"))
+    assert result["error"].startswith("Gemini could not write fixes")
+    assert len(result["violations"]) == 6
+
+
+def test_no_key_says_so(web, monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    web["https://tea.test"] = page(BAD_PAGE)
+    assert "GOOGLE_API_KEY" in agent.audit("https://tea.test")["error"]
+
+
+def test_only_accepted_fixes_count(web):
+    web["https://tea.test"] = page(BAD_PAGE)
+    result = agent.audit("https://tea.test", fake((1, "<h1>Tea shop</h1>"), (4, '<html lang="en"></html>')))
+    answers = iter(["y", ""])
+    accepted = agent.ask_person(result["suggestions"], lambda _: next(answers))
+    assert [f["type"] for f in accepted] == ["missing_h1"]
+    reports = agent.build_reports(result, accepted)
+    assert reports["evaluation"] == {"total_issues": 6, "fixes_accepted": 1, "score_before": 60, "score_after": 70}
+    assert reports["pdf"].startswith(b"%PDF") and "<h1>Tea shop</h1>" in reports["markdown"]
