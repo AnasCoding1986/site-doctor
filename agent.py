@@ -27,6 +27,7 @@ load_dotenv()
 
 MODEL_ID = os.getenv("SITE_DOCTOR_MODEL", "gemini-flash-latest")
 MAX_FIXES = 20
+TIMEOUT_SECONDS = 180
 MAX_IMAGES = 8
 MAX_IMAGE_BYTES = 2_000_000
 IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp"}
@@ -139,9 +140,12 @@ def write_fixes(html: str, url: str, violations: list[dict], model=MODEL_ID) -> 
         types.Part(text=json.dumps(request, ensure_ascii=False)), *load_images(issues, url),
     ])
     try:
-        answer = FixList.model_validate_json(asyncio.run(_ask(create_agent(model), message)))
+        answer = FixList.model_validate_json(asyncio.run(
+            asyncio.wait_for(_ask(create_agent(model), message), TIMEOUT_SECONDS)))
     except AgentError:
         raise
+    except TimeoutError as error:
+        raise AgentError(f"no answer after {TIMEOUT_SECONDS} seconds.") from error
     except Exception as error:  # the network, the key, the quota or an unreadable answer
         raise AgentError(str(error)) from error
 

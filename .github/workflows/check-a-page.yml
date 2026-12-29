@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: The page to check
+        description: The page to check. http://localhost:8000/demo.html is a sample page with known problems
         required: true
         default: https://dialoguedock.vercel.app
 
@@ -14,8 +14,13 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - name: Serve the sample page
+        run: |
+          python3 -m http.server 8000 --directory tests/pages &
+          sleep 2
       - id: doctor
         uses: ./
         with:

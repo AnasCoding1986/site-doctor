@@ -1,5 +1,6 @@
 """These tests run the real ADK runner with a stand-in model, so they need no API key."""
 
+import asyncio
 import json
 from collections.abc import AsyncGenerator
 
@@ -119,6 +120,17 @@ def test_unreadable_answer_keeps_the_issues(web):
     result = agent.audit("https://tea.test", FakeModel(answer="sorry"))
     assert result["error"].startswith("Gemini could not write fixes")
     assert len(result["violations"]) == 6
+
+
+def test_slow_model_is_given_up_on(web, monkeypatch):
+    class SlowModel(FakeModel):
+        async def generate_content_async(self, llm_request, stream=False):
+            await asyncio.sleep(30)
+            yield LlmResponse()
+
+    monkeypatch.setattr(agent, "TIMEOUT_SECONDS", 0.2)
+    web["https://tea.test"] = page(BAD_PAGE)
+    assert "no answer" in agent.audit("https://tea.test", SlowModel(answer=""))["error"]
 
 
 def test_no_key_says_so(web, monkeypatch):
