@@ -1,0 +1,27 @@
+name: Check a page
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: The page to check
+        required: true
+        default: https://dialoguedock.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: doctor
+        uses: ./
+        with:
+          url: ${{ inputs.url }}
+          google-api-key: ${{ secrets.GOOGLE_API_KEY }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-doctor-report
+          path: ${{ steps.doctor.outputs.report }}

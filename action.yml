@@ -1,0 +1,53 @@
+name: Site Doctor accessibility check
+description: Checks a web page for accessibility and SEO problems and has Gemini suggest the fixes.
+author: Azizul Rabby Chowdhury
+branding:
+  icon: activity
+  color: orange
+
+inputs:
+  url:
+    description: The page to check.
+    required: true
+  google-api-key:
+    description: Gemini API key. Without it you still get the issues, but no suggested fixes.
+    required: false
+    default: ''
+  min-score:
+    description: Fail the workflow when the score is lower than this, from 0 to 100.
+    required: false
+    default: '0'
+  model:
+    description: The Gemini model to use.
+    required: false
+    default: gemini-flash-latest
+
+outputs:
+  score:
+    description: The score, from 0 to 100.
+    value: ${{ steps.check.outputs.score }}
+  issues:
+    description: How many issues were found.
+    value: ${{ steps.check.outputs.issues }}
+  fixes:
+    description: How many fixes are suggested.
+    value: ${{ steps.check.outputs.fixes }}
+  report:
+    description: The folder that holds report.md and report.json.
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.4.2
+      with:
+        enable-cache: false
+    - id: check
+      shell: bash
+      env:
+        ACTION_FOLDER: ${{ github.action_path }}
+        SITE_DOCTOR_URL: ${{ inputs.url }}
+        SITE_DOCTOR_MIN_SCORE: ${{ inputs.min-score }}
+        SITE_DOCTOR_MODEL: ${{ inputs.model }}
+        GOOGLE_API_KEY: ${{ inputs.google-api-key }}
+      run: uv run --quiet --frozen --no-dev --project "$ACTION_FOLDER" python "$ACTION_FOLDER/action.py"

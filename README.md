@@ -50,6 +50,29 @@ uv run pytest                                  # tests, no key needed
 
 Set `SITE_DOCTOR_MODEL` to use another Gemini model. Without a key you still get the full list of issues, but no fixes.
 
+## Use it as a GitHub Action
+
+Check your site on every push. The report appears on the workflow run page.
+
+```yaml
+name: Accessibility
+on: push
+
+jobs:
+  site-doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: AnasCoding1986/site-doctor@v1
+        with:
+          url: https://example.com
+          google-api-key: ${{ secrets.GOOGLE_API_KEY }}
+          min-score: 80
+```
+
+Add your Gemini key under **Settings > Secrets and variables > Actions** as `GOOGLE_API_KEY`. Leave out `google-api-key` to get only the list of issues, and `min-score` if the workflow should never fail because of the score.
+
+The action gives you `score`, `issues`, `fixes` and `report` as outputs. Fixes are only suggested here: nobody is there to accept them, so they do not change the score.
+
 ## Limits
 
 - It reads the HTML the server sends. Content added later by JavaScript is not seen.

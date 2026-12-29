@@ -8,6 +8,7 @@ import pytest
 from google.adk.models import BaseLlm, LlmResponse
 from google.genai import types
 
+import action
 import agent
 from tools.analyze_tool import analyze_page
 from tools.fetch_tool import FetchError, fetch_page
@@ -136,3 +137,33 @@ def test_only_accepted_fixes_count(web):
     reports = agent.build_reports(result, accepted)
     assert reports["evaluation"] == {"total_issues": 6, "fixes_accepted": 1, "score_before": 60, "score_after": 70}
     assert reports["pdf"].startswith(b"%PDF") and "<h1>Tea shop</h1>" in reports["markdown"]
+
+
+@pytest.fixture
+def ci(web, monkeypatch, tmp_path):
+    web["https://tea.test"] = page(BAD_PAGE)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SITE_DOCTOR_URL", "https://tea.test")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "output"))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    model = fake((1, "<h1>Tea shop</h1>"))
+    monkeypatch.setattr(action, "audit", lambda url: agent.audit(url, model))
+    return tmp_path
+
+
+def test_action_reports_and_never_counts_suggestions(ci):
+    assert action.main() == 0
+    assert (ci / "output").read_text().splitlines()[:3] == ["score=60", "issues=6", "fixes=1"]
+    assert "<h1>Tea shop</h1>" in (ci / "summary.md").read_text()
+    assert json.loads((ci / "site-doctor-report/report.json").read_text())["score"] == 60
+
+
+@pytest.mark.parametrize(("min_score", "code"), [("60", 0), ("61", 1), ("high", 1)])
+def test_action_min_score(ci, monkeypatch, min_score, code):
+    monkeypatch.setenv("SITE_DOCTOR_MIN_SCORE", min_score)
+    assert action.main() == code
+
+
+def test_action_fails_when_the_page_does_not_open(ci, monkeypatch):
+    monkeypatch.setenv("SITE_DOCTOR_URL", "https://gone.test")
+    assert action.main() == 1

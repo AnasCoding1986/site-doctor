@@ -12,3 +12,4 @@ wheels/
 # Secrets and generated reports
 .env
 site_doctor_report.*
+site-doctor-report/

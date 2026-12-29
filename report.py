@@ -1,6 +1,7 @@
 """Turns the audit result into a Markdown and a PDF report."""
 
 import html
+import re
 from datetime import datetime
 from io import BytesIO
 
@@ -37,6 +38,13 @@ def title_of(item: dict) -> str:
     return item["type"].replace("_", " ").title()
 
 
+def fence(code: str) -> list[str]:
+    """A code block that the code itself cannot close early."""
+    longest = max((len(run) for run in re.findall("`+", code)), default=0)
+    marks = "`" * max(3, longest + 1)
+    return [f"{marks}html", code, marks]
+
+
 def markdown_report(url: str, violations: list[dict], fixes: list[dict], evaluation: dict) -> str:
     lines = [
         "# Site Doctor Audit Report", "",
@@ -50,14 +58,13 @@ def markdown_report(url: str, violations: list[dict], fixes: list[dict], evaluat
         lines += ["No issues found by these checks.", ""]
     for i, v in enumerate(violations, 1):
         lines += [f"### {i}. {title_of(v)} ({v['severity']})", "", v["suggestion"], "",
-                  "```html", v["element"], "```", ""]
+                  *fence(v["element"]), ""]
     lines += ["## Accepted fixes", ""]
     if not fixes:
         lines += ["No fixes accepted.", ""]
     for i, f in enumerate(fixes, 1):
         lines += [f"### {i}. {title_of(f)}", "", f["reason"], "",
-                  "Before:", "```html", f["original"], "```",
-                  "After:", "```html", f["fixed"], "```", ""]
+                  "Before:", *fence(f["original"]), "After:", *fence(f["fixed"]), ""]
     lines += ["## Notes", "", *[f"- {note}" for note in NOTES], ""]
     return "\n".join(lines)
 
