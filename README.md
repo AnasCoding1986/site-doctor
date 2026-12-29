@@ -52,6 +52,8 @@ Set `SITE_DOCTOR_MODEL` to use another Gemini model. Without a key you still get
 
 ## Use it as a GitHub Action
 
+[![Tests](https://github.com/AnasCoding1986/site-doctor/actions/workflows/tests.yml/badge.svg)](https://github.com/AnasCoding1986/site-doctor/actions/workflows/tests.yml)
+
 Check your site on every push. The report appears on the workflow run page.
 
 ```yaml
@@ -62,7 +64,7 @@ jobs:
   site-doctor:
     runs-on: ubuntu-latest
     steps:
-      - uses: AnasCoding1986/site-doctor@v1
+      - uses: AnasCoding1986/site-doctor@main
         with:
           url: https://example.com
           google-api-key: ${{ secrets.GOOGLE_API_KEY }}
