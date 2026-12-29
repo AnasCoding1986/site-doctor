@@ -7,6 +7,9 @@ on:
         description: The page to check. http://localhost:8000/demo.html is a sample page with known problems
         required: true
         default: https://dialoguedock.vercel.app
+      model:
+        description: The Gemini model
+        default: gemini-flash-latest
 
 permissions:
   contents: read
@@ -26,6 +29,7 @@ jobs:
         with:
           url: ${{ inputs.url }}
           google-api-key: ${{ secrets.GOOGLE_API_KEY }}
+          model: ${{ inputs.model }}
       - uses: actions/upload-artifact@v7
         with:
           name: site-doctor-report

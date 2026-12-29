@@ -75,6 +75,10 @@ def main() -> int:
     write_output("report", folder)
 
     print(f"{url}: {score}/100, {len(result['violations'])} issues, {len(result['suggestions'])} suggested fixes")
+    for fix in result["suggestions"]:
+        print(f"  {fix['type']}: {' '.join(fix['fixed'].split())[:300]}")
+    for fix in result["refused"]:
+        print(f"  dropped {fix['type']}: {fix['problem']}")
     if result["error"]:
         annotate("warning", result["error"])
     if score < min_score:

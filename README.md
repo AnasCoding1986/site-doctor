@@ -48,7 +48,7 @@ uv run python agent.py https://example.com     # terminal
 uv run pytest                                  # tests, no key needed
 ```
 
-Set `SITE_DOCTOR_MODEL` to use another Gemini model. Without a key you still get the full list of issues, but no fixes.
+Set `SITE_DOCTOR_MODEL` to use another Gemini model. If it does not answer within 90 seconds, a lighter one is tried. Without a key you still get the full list of issues, but no fixes.
 
 ## Use it as a GitHub Action
 

@@ -133,6 +133,22 @@ def test_slow_model_is_given_up_on(web, monkeypatch):
     assert "no answer" in agent.audit("https://tea.test", SlowModel(answer=""))["error"]
 
 
+def test_backup_model_answers_when_the_first_is_silent(web, monkeypatch):
+    asked = []
+
+    def answer(model, message):
+        asked.append(model)
+        if model != agent.BACKUP_MODEL_ID:
+            raise agent.AgentError("no answer")
+        return agent.FixList(fixes=[agent.Fix(issue_id=1, fixed_html="<h1>Tea shop</h1>", reason="Because.")])
+
+    monkeypatch.setattr(agent, "_get_answer", answer)
+    monkeypatch.setenv("GOOGLE_API_KEY", "x")
+    web["https://tea.test"] = page(BAD_PAGE)
+    assert len(agent.audit("https://tea.test", "gemini-flash-latest")["suggestions"]) == 1
+    assert asked == ["gemini-flash-latest", agent.BACKUP_MODEL_ID]
+
+
 def test_no_key_says_so(web, monkeypatch):
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
