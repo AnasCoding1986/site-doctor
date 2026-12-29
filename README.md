@@ -64,7 +64,7 @@ jobs:
   site-doctor:
     runs-on: ubuntu-latest
     steps:
-      - uses: AnasCoding1986/site-doctor@main
+      - uses: AnasCoding1986/site-doctor@v1
         with:
           url: https://example.com
           google-api-key: ${{ secrets.GOOGLE_API_KEY }}

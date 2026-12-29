@@ -31,3 +31,10 @@ jobs:
         env:
           RESULT: ${{ steps.doctor.outputs.score }} ${{ steps.doctor.outputs.issues }}
         run: test "$RESULT" = "70 5" && test -s site-doctor-report/report.md
+
+  released-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: AnasCoding1986/site-doctor@v1
+        with:
+          url: https://dialoguedock.vercel.app
