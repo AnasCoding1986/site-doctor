@@ -15,6 +15,19 @@ It started as a course capstone project.
 
 Step 4 matters because the page is untrusted text and a model can be wrong or misled.
 
+## Example
+
+These fixes come from [a real run](https://github.com/AnasCoding1986/site-doctor/actions/runs/52557658005) on the [sample page](tests/pages/demo.html). The page scored 60/100 with six issues, and all six fixes passed the check.
+
+| Problem | Fix written by Gemini |
+|---|---|
+| Image without alt text | `<img src="photo1.png" alt="A red mug of hot tea with steam rising from it"/>` |
+| Missing `<h1>` | `<h1>Sylhet Tea House</h1>` |
+| Link text that says nothing | `<a href="/menu">view our menu</a>` |
+| Low contrast | `<p style="color: #555; background: #fff">Open daily from 8 am to 10 pm</p>` |
+
+The model can still get facts wrong. In the same run it called the shop's tea "famous", which the page never says. That is why a person decides.
+
 ## What it checks
 
 | Problem | Severity |
