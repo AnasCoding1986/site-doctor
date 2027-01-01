@@ -59,9 +59,14 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // The chat scrolls, so a visitor without a mouse must be able to reach it.
+      const messages = document.querySelector("#ns-msgs");
+      messages.tabIndex = 0;
+      messages.setAttribute("role", messages.getAttribute("role") || "log");
+      messages.setAttribute("aria-label", messages.getAttribute("aria-label") || "Chat messages");
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "The agents need an AI key. Add one in AI model settings below, or connect an OpenRouter account there."
+        ? "The agents need an AI key. Add one in AI model settings below, or connect an OpenRouter account there. No key? Choose the Tea shop sample above and open its recorded run."
         : "The agents are connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();
