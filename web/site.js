@@ -229,7 +229,7 @@ export class AssistantMount {
       const details = {};
       for (const id of args.issueIds) {
         const { type, fix } = checkup.find(id);
-        const doubts = [fix.newWords.length ? `Not on your page: ${fix.newWords.join(", ")}.` : "", fix.concern];
+        const doubts = [fix.proof && !fix.proof.found ? "No line on your page backs this." : "", fix.newWords.length ? `Not on your page: ${fix.newWords.join(", ")}.` : "", fix.concern];
         details[`${id}. ${KINDS[type].label}`] = [`"${fix.value}"`, ...doubts].filter(Boolean).join(" ");
       }
       return details;

@@ -6,13 +6,13 @@ export const MIN_CONTRAST = 4.5; // WCAG AA for normal text
 export const POINTS = { high: 10, medium: 5 };
 
 export const KINDS = {
-  missing_alt_text: { severity: "high", label: "Image without alt text", problem: "The image has no alt text, so a screen reader cannot describe it.", field: "Alt text" },
-  missing_h1: { severity: "high", label: "No main heading", problem: "The page has no main heading.", field: "Main heading" },
-  empty_h1: { severity: "high", label: "Empty main heading", problem: "The main heading is empty.", field: "Main heading" },
-  missing_meta_description: { severity: "medium", label: "No meta description", problem: "Search engines have no description to show.", field: "Description" },
-  poor_link_text: { severity: "medium", label: "Link text that says nothing", problem: "The link text does not say where the link goes.", field: "Link text" },
-  missing_lang: { severity: "medium", label: "Page language not set", problem: "The page does not state its language.", field: "Language code" },
-  low_contrast: { severity: "medium", label: "Low contrast", problem: "", field: "Text colour" },
+  missing_alt_text: { severity: "high", label: "Image without alt text", problem: "The image has no alt text, so a screen reader cannot describe it.", field: "Alt text", where: "Put this in the picture's alt text box" },
+  missing_h1: { severity: "high", label: "No main heading", problem: "The page has no main heading.", field: "Main heading", where: "Add this at the top of the page, with the style Heading 1" },
+  empty_h1: { severity: "high", label: "Empty main heading", problem: "The main heading is empty.", field: "Main heading", where: "Type this in the empty main heading" },
+  missing_meta_description: { severity: "medium", label: "No meta description", problem: "Search engines have no description to show.", field: "Description", where: "Put this in the page's SEO settings, as the meta description" },
+  poor_link_text: { severity: "medium", label: "Link text that says nothing", problem: "The link text does not say where the link goes.", field: "Link text", where: "Use these words for the link" },
+  missing_lang: { severity: "medium", label: "Page language not set", problem: "The page does not state its language.", field: "Language code", where: "Set this as the language of the website" },
+  low_contrast: { severity: "medium", label: "Low contrast", problem: "", field: "Text colour", where: "Use this colour for the text" },
 };
 
 export function parsePage(html) {

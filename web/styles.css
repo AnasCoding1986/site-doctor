@@ -68,6 +68,8 @@ pre { margin: 10px 0; padding: 10px 12px; background: #f1f2ec; border-radius: 8p
 .fix .author, .fix .why { color: var(--muted); font-size: 15px; }
 .fix .value { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
 .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--ink); margin-right: 8px; vertical-align: -3px; }
+.fix .proof { padding: 8px 12px; border-radius: 8px; margin: 8px 0; background: #e9efea; }
+#copied:empty { display: none; }
 .fix .warning { background: var(--amber-soft); padding: 8px 12px; border-radius: 8px; margin: 8px 0; }
 .buttons, .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .buttons button { padding: 7px 14px; }

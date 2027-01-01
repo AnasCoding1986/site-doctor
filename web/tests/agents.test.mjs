@@ -46,7 +46,7 @@ test("the network is valid, and only the front agent can accept, only the writer
 test("agents check, write, flag and accept through the page's own rules", async () => {
   let receipt = await call("site_doctor", "check_page", { sample: "tea_house" });
   assert.equal(receipt.result.checkup.score.before, 60);
-  receipt = await call("fix_writer", "suggest_fixes", { fixes: [{ issueId: 2, text: "Famous Sylhet Tea House", reason: "Names the shop." }, { issueId: 4, text: "click here", reason: "x" }] });
+  receipt = await call("fix_writer", "suggest_fixes", { fixes: [{ issueId: 2, text: "Famous Sylhet Tea House", quote: "Sylhet Tea House", reason: "Names the shop." }, { issueId: 4, text: "click here", quote: "", reason: "x" }] });
   assert.deepEqual(receipt.result.results.map(({ ok }) => ok), [true, false]);
   assert.deepEqual(receipt.result.results[0].newWords, ["famous"]);
   await call("claim_checker", "flag_fix", { issueId: 2, concern: "The page never says famous." });

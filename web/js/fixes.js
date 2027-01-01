@@ -80,6 +80,16 @@ const NEUTRAL = new Set(("a about all an and any are as at be by can contact des
   + "information into is it its learn main more of on or our out page read see site that the their them this to us view visit we website welcome "
   + "what when where which who will with you your").split(" "));
 
+/**
+ * Does the page really hold this line? An agent has to quote the line it worked from, and
+ * a model can make up a quote too. Case, spaces and the style of quote marks may differ.
+ */
+export function quoteOnPage(quote, pageText) {
+  const plain = (text) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+  const line = plain(quote).replace(/^["']+|["']+$/g, "");
+  return line.length >= 3 && plain(pageText).includes(line);
+}
+
 const stem = (word) => word.replace(/(?<=\p{L}{3})(ing|ed|es|s)$/u, "");
 
 /**

@@ -39,6 +39,7 @@ class Page {
       this.render();
     });
     byId("download-html").addEventListener("click", () => this.download("corrected-page.html", "text/html", this.checkup.fixedHtml()));
+    byId("copy-list").addEventListener("click", () => this.copyList());
     byId("download-report").addEventListener("click", () => this.download("site-doctor-report.md", "text/markdown", this.checkup.report()));
     byId("start-over").addEventListener("click", () => {
       this.checkup.clear();
@@ -81,8 +82,8 @@ class Page {
     return result.ok ? { ok: true, checkup: this.state() } : result;
   }
 
-  suggest(id, value, author, reason) {
-    const result = this.checkup.suggest(id, value, author, reason);
+  suggest(id, value, author, reason, quote) {
+    const result = this.checkup.suggest(id, value, author, reason, quote);
     this.render();
     return result;
   }
@@ -117,6 +118,8 @@ class Page {
     byId("script-note").textContent = checkup.note;
     byId("recorded").hidden = checkup.sample !== "tea_house" || checkup.issues.some((issue) => issue.fix && issue.fix.author !== "code");
     byId("download-html").hidden = !checkup.issues.some((issue) => issue.status === "accepted");
+    byId("copy-list").hidden = byId("download-html").hidden;
+    byId("copied").textContent = "";
     byId("issues").replaceChildren(...checkup.issues.map((issue) => this.card(issue)));
   }
 
@@ -163,6 +166,14 @@ class Page {
       make("p", { className: "value" }, type === "low_contrast" ? make("span", { className: "swatch", style: `background:${fix.value}` }) : null,
         fix.value || "(empty: the picture is only decoration)"));
     if (fix.reason) box.append(make("p", { className: "why", textContent: fix.reason }));
+    if (fix.proof) {
+      const { quote, found } = fix.proof;
+      if (found) box.append(make("p", { className: "proof" }, make("strong", { textContent: "Your page says: " }), make("q", { textContent: quote })));
+      else {
+        box.append(make("p", { className: "warning" }, make("strong", { textContent: "No proof: " }),
+          quote ? `the agent quoted a line that is not on your page: "${quote}"` : "the agent found no line on your page for this."));
+      }
+    }
     if (fix.newWords.length) {
       box.append(make("p", { className: "warning" }, make("strong", { textContent: "Not on your page: " }), `${fix.newWords.join(", ")}. Is it true?`));
     }
@@ -204,6 +215,17 @@ class Page {
     },
     make("label", { htmlFor: "own-fix", textContent: KINDS[issue.type].field }), input, error,
     make("div", { className: "buttons" }, make("button", { type: "submit", textContent: "Use this" }), make("button", { type: "button", className: "plain", textContent: "Close", onclick: close })));
+  }
+
+  async copyList() {
+    const text = this.checkup.fixList();
+    try {
+      await navigator.clipboard.writeText(text);
+      byId("copied").textContent = "Copied. Paste it in a message to whoever edits your website, or follow it yourself.";
+    } catch {
+      this.download("fix-list.txt", "text/plain", text);
+      byId("copied").textContent = "Your browser did not allow copying, so the list was downloaded.";
+    }
   }
 
   download(name, type, text) {

@@ -11,6 +11,8 @@ Made for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.c
 | Where the AI runs | In a workflow, on Gemini | In the visitor's browser, on a provider they choose |
 | What the AI writes | The whole HTML element, checked afterwards | Only words. Code puts them in place |
 | Made-up claims | A person has to notice them | Every word that is not on the page is marked |
+| Proof | No | Each fix quotes the line it is based on, and code checks that the line is there |
+| For people who do not know HTML | No | A fix list in plain words to copy |
 | New score | An estimate | The corrected page is checked again |
 | Other agents | No | Any agentic website can call it |
 

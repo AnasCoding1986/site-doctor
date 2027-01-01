@@ -2,13 +2,14 @@
 // The buttons on the page and the agents call the same methods, so both follow one set
 // of rules. Nothing here touches the screen.
 import { analyzePage, KINDS, parsePage, scoreOf, visibleText } from "./checks.js";
-import { applyFix, readableColour, refuse, wordsNotOnPage } from "./fixes.js";
+import { applyFix, quoteOnPage, readableColour, refuse, wordsNotOnPage } from "./fixes.js";
 
 const MAX_HTML = 2_000_000;
 const MAX_LISTED = 40;
 const LITTLE_TEXT = 50; // characters
 const SCRIPT_NOTE = "This address sends almost no text. Scripts seem to build the page in the browser, so these problems and the score may be wrong. Open the page, copy its finished HTML and paste it here instead.";
 const WORDS_CHECKED = new Set(["missing_h1", "empty_h1", "missing_meta_description", "poor_link_text"]);
+const QUOTED = new Set([...WORDS_CHECKED, "missing_alt_text"]);
 
 const cut = (text, length) => (text.length > length ? `${text.slice(0, length)}…` : text);
 const clean = (text) => text.replace(/\s+/g, " ").trim();
@@ -66,7 +67,7 @@ export class Checkup {
   }
 
   /** Put words forward as a fix. It waits for a person, or is refused with the reason. */
-  suggest(id, value, author, reason = "") {
+  suggest(id, value, author, reason = "", quote = "") {
     const issue = this.find(id);
     if (!issue) return { ok: false, reason: `There is no problem number ${id}.` };
     if (issue.status === "accepted") return { ok: false, reason: `The fix for problem ${id} is already accepted.` };
@@ -74,10 +75,14 @@ export class Checkup {
     const problem = refuse(issue, words);
     if (problem) return { ok: false, reason: `Refused, because ${problem}.` };
     const newWords = WORDS_CHECKED.has(issue.type) && author !== "person" ? wordsNotOnPage(words, this.written) : [];
-    issue.fix = { value: words, author, reason: clean(reason), newWords, concern: "" };
+    issue.fix = { value: words, author, reason: clean(reason), newWords, concern: "", proof: null };
+    if (author === "agent" && QUOTED.has(issue.type)) {
+      const line = clean(quote);
+      issue.fix.proof = { quote: line, found: line !== "" && quoteOnPage(line, this.written) };
+    }
     issue.status = "waiting";
     this.version += 1;
-    return { ok: true, newWords };
+    return { ok: true, newWords, ...(issue.fix.proof && { quoteIsOnPage: issue.fix.proof.found }) };
   }
 
   /** Attach the claim checker's doubt to a waiting fix. */
@@ -149,6 +154,7 @@ export class Checkup {
     }
     if (issue.fix) {
       details.fix = { text: issue.fix.value, writtenBy: issue.fix.author, wordsNotOnPage: issue.fix.newWords };
+      if (issue.fix.proof) Object.assign(details.fix, { quote: issue.fix.proof.quote, quoteIsOnPage: issue.fix.proof.found });
       if (issue.fix.concern) details.fix.concern = issue.fix.concern;
     }
     return details;
@@ -166,6 +172,22 @@ export class Checkup {
       notListed: Math.max(0, this.issues.length - MAX_LISTED),
       issues: this.issues.slice(0, MAX_LISTED).map((issue) => this.describe(issue)),
     };
+  }
+
+  /** The accepted fixes in plain words, for someone who edits the site without HTML. */
+  fixList() {
+    const lines = [`Fixes for ${this.url}`, ""];
+    for (const { type, element, fix, status } of this.issues) {
+      if (status !== "accepted") continue;
+      let about = "";
+      if (type === "missing_alt_text") about = ` (${cut(element.getAttribute("src") || "picture", 80)})`;
+      else if (type === "poor_link_text") about = ` that goes to ${cut(element.getAttribute("href"), 80)}`;
+      else if (type === "low_contrast") about = ` "${cut(visibleText(element), 60)}"`;
+      const empty = "Leave it empty and mark the picture as decoration";
+      lines.push(`- ${KINDS[type].where}${about}:`, `  ${fix.value || empty}`, "");
+    }
+    lines.push("Each fix was accepted by a person in Site Doctor.", "");
+    return lines.join("\n");
   }
 
   report() {

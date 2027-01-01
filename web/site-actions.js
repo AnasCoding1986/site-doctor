@@ -29,7 +29,7 @@ const ACTIONS = [
   },
   {
     name: "suggest_fixes",
-    description: "Call it only when the visitor asks for fixes. Puts words forward for one or more problems. They wait on the page for the visitor's decision. Give plain words, never HTML: code puts them in the right place. Returns, for each one, ok or why it was refused, and wordsNotOnPage: words the page never uses.",
+    description: "Call it only when the visitor asks for fixes. Puts words forward for one or more problems. They wait on the page for the visitor's decision. Give plain words, never HTML: code puts them in the right place. Returns, for each one, ok or why it was refused, newWords: words the page never uses, and quoteIsOnPage: whether code found your quote on the page.",
     effect: "write",
     inputSchema: {
       type: "object",
@@ -43,10 +43,11 @@ const ACTIONS = [
           items: {
             type: "object",
             additionalProperties: false,
-            required: ["issueId", "text", "reason"],
+            required: ["issueId", "text", "quote", "reason"],
             properties: {
               issueId,
               text: { type: "string", maxLength: 200, description: "The new alt text, heading, description, link text, language code or hex colour." },
+              quote: { type: "string", maxLength: 300, description: "The line of the page this fix is based on, copied exactly from the page's title, text or textAround. Empty for a language or colour, or when no line supports it." },
               reason: { type: "string", maxLength: 200, description: "One short sentence on why." },
             },
           },
@@ -54,7 +55,7 @@ const ACTIONS = [
       },
     },
     execute: ({ fixes }) => ({
-      results: fixes.map(({ issueId: id, text, reason }) => ({ issueId: id, ...App.page.suggest(id, text, "agent", reason) })),
+      results: fixes.map(({ issueId: id, text, quote, reason }) => ({ issueId: id, ...App.page.suggest(id, text, "agent", reason, quote) })),
     }),
   },
   {

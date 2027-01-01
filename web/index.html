@@ -72,15 +72,17 @@
       </p>
       <ol id="issues" class="issues"></ol>
       <div class="actions">
-        <button type="button" id="download-html">Download corrected page</button>
+        <button type="button" id="copy-list">Copy fix list</button>
+        <button type="button" id="download-html" class="plain">Download corrected page</button>
         <button type="button" id="download-report" class="plain">Download report</button>
         <button type="button" id="start-over" class="plain">Start over</button>
       </div>
+      <p id="copied" role="status"></p>
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask the Site Doctor agents</h2>
-      <p>Ask them to check a page, explain a problem in plain words, or write the fixes. One agent writes, a second one looks for claims your page never made, and you accept or refuse.</p>
+      <p>Ask them to check a page, explain a problem in plain words, or write the fixes. One agent writes and has to quote the line of your page it worked from. A second one looks for claims your page never made. You accept or refuse.</p>
       <p class="assistant-note">The agents run in this browser tab. Your messages and the checked page's text go to the AI provider you choose in the settings below, and nowhere else.</p>
       <p id="assistant-status" role="status">Connecting the agents… If this message stays, they could not load. You can still use the page directly.</p>
       <div id="agent-app">
@@ -98,8 +100,10 @@
       <dl class="how">
         <div><dt>Code finds the problems</dt><dd>Six checks for missing alt text, headings, descriptions, language, clear links and contrast. The same page always gets the same score.</dd></div>
         <div><dt>Agents only write words</dt><dd>They never write HTML. Code puts the words in the one place the problem is about, so a fix cannot change a link address or add a script.</dd></div>
+        <div><dt>Agents show their proof</dt><dd>Each fix comes with the line of your page it is based on. Code checks that the line is really there, because a model can make up a quote too.</dd></div>
         <div><dt>New claims are marked</dt><dd>In a real run, a model called a tea shop "famous". The page never said so. Site Doctor now marks every new word before you decide.</dd></div>
         <div><dt>A person decides</dt><dd>Nothing enters the corrected page until you accept it. The page is then checked again, so the new score is measured, not promised.</dd></div>
+        <div><dt>No HTML needed</dt><dd>Copy a fix list in plain words. It says what to change and where, for your website builder or the person who looks after your site.</dd></div>
       </dl>
       <p>Limits: it reads the HTML a site sends, not what scripts add later. The agents cannot see pictures, so check every alt text yourself. Passing these checks does not prove WCAG compliance.</p>
     </section>

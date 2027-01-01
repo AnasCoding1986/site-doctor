@@ -87,6 +87,27 @@ test("code suggests a readable colour and keeps the rest of the style", () => {
   assert.ok(!checkup.fixedPage().querySelector("p").getAttribute("style").includes("#aaa"));
 });
 
+test("shows the line a fix is based on, and catches a made-up quote", () => {
+  const checkup = open(TEA);
+  assert.equal(checkup.suggest(2, "Sylhet Tea House", "agent", "", "  sylhet tea   HOUSE ").quoteIsOnPage, true);
+  assert.equal(checkup.suggest(2, "Sylhet Tea House", "agent", "", "Voted best tea in Sylhet").quoteIsOnPage, false);
+  assert.equal(checkup.suggest(2, "Sylhet Tea House", "agent", "", "").quoteIsOnPage, false);
+  assert.equal(checkup.suggest(2, "Sylhet Tea House", "person").quoteIsOnPage, undefined);
+  assert.equal(checkup.suggest(5, "en", "agent", "", "").quoteIsOnPage, undefined);
+});
+
+test("the fix list holds only accepted fixes, in plain words", () => {
+  const checkup = open(TEA);
+  checkup.suggest(2, "Sylhet Tea House", "person");
+  checkup.suggest(4, "See our menu", "person");
+  checkup.suggest(5, "en", "person");
+  checkup.accept([2, 4]);
+  const list = checkup.fixList();
+  assert.match(list, /Heading 1:\n {2}Sylhet Tea House/);
+  assert.match(list, /that goes to \/menu:\n {2}See our menu/);
+  assert.doesNotMatch(list, /language|<|>/);
+});
+
 test("warns when scripts build the page, and only then", () => {
   const shell = open('<html lang="en"><head><title>App</title><script src="/app.js"></script></head><body><div id="root"></div></body></html>');
   assert.match(shell.state().warning, /almost no text/);
