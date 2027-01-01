@@ -87,6 +87,11 @@ test("code suggests a readable colour and keeps the rest of the style", () => {
   assert.ok(!checkup.fixedPage().querySelector("p").getAttribute("style").includes("#aaa"));
 });
 
+test("does not mark another form of a word on the page", () => {
+  const { newWords } = open(TEA).suggest(3, "Sylhet Tea House serves seven-layer tea and fresh snacks, and is famous.", "agent");
+  assert.deepEqual(newWords, ["famous"]);
+});
+
 test("shows the line a fix is based on, and catches a made-up quote", () => {
   const checkup = open(TEA);
   assert.equal(checkup.suggest(2, "Sylhet Tea House", "agent", "", "  sylhet tea   HOUSE ").quoteIsOnPage, true);

@@ -90,7 +90,7 @@ export function quoteOnPage(quote, pageText) {
   return line.length >= 3 && plain(pageText).includes(line);
 }
 
-const stem = (word) => word.replace(/(?<=\p{L}{3})(ing|ed|es|s)$/u, "");
+const stem = (word) => word.replace(/(?<=\p{L}{3})(ing|ed|es|s)$/u, "").replace(/(?<=\p{L}{3})e$/u, "");
 
 /**
  * Words and numbers in a fix that the page never uses. A model can pass every other
