@@ -18,6 +18,12 @@ export class AssistantMount {
   static GREETING = "I can check a page, explain each problem in plain words, and get fixes suggested. Try: \"Check the tea shop sample and tell me what matters most\".";
 
   /**
+   * The free model that "Connect with OpenRouter" picks. On 1 January 2027 the runtime's
+   * own choice, gemma-4-31b, refused requests as over its limit, and this one answered.
+   */
+  static OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
+
+  /**
    * The confirmation dialog's words for each irreversible action. Name each button after
    * what it does, so that "Cancel" never has two meanings. With no irreversible action,
    * leave this empty.
@@ -42,6 +48,8 @@ export class AssistantMount {
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
+      const { OpenRouterConnect } = await import("./runtime/openrouter-connect.js");
+      OpenRouterConnect.MODEL = AssistantMount.OPENROUTER_MODEL;
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
