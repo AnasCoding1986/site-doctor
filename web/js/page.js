@@ -171,7 +171,7 @@ class Page {
       if (found) box.append(make("p", { className: "proof" }, make("strong", { textContent: issue.type === "missing_alt_text" ? "Near the picture, your page says: " : "Your page says: " }), make("q", { textContent: quote })));
       else {
         box.append(make("p", { className: "warning" }, make("strong", { textContent: "No proof: " }),
-          quote ? `the agent quoted a line that is not on your page: "${quote}"` : "the agent found no line on your page for this."));
+          quote ? `the agent quoted a line that is not on your page: "${quote}"` : "the agent gave no line from your page for this. Compare it yourself."));
       }
     }
     if (fix.newWords.length) {
