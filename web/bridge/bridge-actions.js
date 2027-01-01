@@ -23,9 +23,9 @@ export function registerActions(actions) {
       const checkup = new Checkup();
       const loaded = checkup.load(read.html, read.url);
       if (!loaded.ok) return loaded;
-      const { page, score, problems, notListed, issues } = checkup.state();
+      const { page, score, warning, problems, notListed, issues } = checkup.state();
       return {
-        ok: true, address: page.address, score: score.before, problems, notListed,
+        ok: true, address: page.address, score: score.before, ...(warning && { warning }), problems, notListed,
         issues: issues.map(({ id, type, severity, problem, element }) => ({ id, type, severity, problem, element })),
       };
     },

@@ -60,7 +60,7 @@ node <agentic-web>/skills/agentify-website/scripts/build_network.mjs site_doctor
 
 ## Limits
 
-- It reads the HTML a site sends, not what scripts add later. Some sites block the reader. Paste the HTML then.
+- It reads the HTML a site sends, not what scripts add later. It warns when a page sends almost no text because scripts build it. Some sites block the reader. In both cases, paste the HTML.
 - The agents cannot see pictures. They need a person to say what a picture shows.
 - The word check finds new words, not every false sentence. That is why there is a second agent, and a person.
 - Passing these checks does not prove WCAG compliance.

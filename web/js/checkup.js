@@ -6,6 +6,8 @@ import { applyFix, readableColour, refuse, wordsNotOnPage } from "./fixes.js";
 
 const MAX_HTML = 2_000_000;
 const MAX_LISTED = 40;
+const LITTLE_TEXT = 50; // characters
+const SCRIPT_NOTE = "This address sends almost no text. Scripts seem to build the page in the browser, so these problems and the score may be wrong. Open the page, copy its finished HTML and paste it here instead.";
 const WORDS_CHECKED = new Set(["missing_h1", "empty_h1", "missing_meta_description", "poor_link_text"]);
 
 const cut = (text, length) => (text.length > length ? `${text.slice(0, length)}…` : text);
@@ -24,6 +26,7 @@ export class Checkup {
     this.sample = null;
     this.issues = [];
     this.text = "";
+    this.note = "";
   }
 
   get open() {
@@ -45,6 +48,7 @@ export class Checkup {
     this.title = clean(page.title);
     this.headings = [...page.querySelectorAll("h1, h2")].map((h) => clean(h.textContent)).filter(Boolean).slice(0, 10);
     this.text = visibleText(page.body);
+    if (this.text.length < LITTLE_TEXT && page.querySelector("script")) this.note = SCRIPT_NOTE;
     // Every word the site's owner already wrote, for the check on new words.
     const written = [...page.querySelectorAll("[alt], [title], [aria-label], meta[content]")].flatMap((e) =>
       ["alt", "title", "aria-label", "content"].map((name) => e.getAttribute(name) || ""));
@@ -157,6 +161,7 @@ export class Checkup {
       version: this.version,
       page: { address: this.url, title: this.title, headings: this.headings, text: cut(this.text, 2000) },
       score: this.scores(),
+      ...(this.note && { warning: this.note }),
       problems: this.issues.length,
       notListed: Math.max(0, this.issues.length - MAX_LISTED),
       issues: this.issues.slice(0, MAX_LISTED).map((issue) => this.describe(issue)),
@@ -167,6 +172,7 @@ export class Checkup {
     const { before, after } = this.scores();
     const code = (text) => `\`${text.replace(/`/g, "'")}\``;
     const lines = ["# Site Doctor report", "", `Page: ${this.url}`, "", `Score: ${before}/100 now, ${after}/100 with the accepted fixes`, ""];
+    if (this.note) lines.push(this.note, "");
     for (const issue of this.issues) {
       lines.push(`## ${issue.id}. ${KINDS[issue.type].label} (${issue.severity})`, "", issue.problem, "");
       if (issue.element) lines.push(`Found in: ${code(cut(clean(issue.element.outerHTML), 300))}`, "");

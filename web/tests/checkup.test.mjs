@@ -87,6 +87,13 @@ test("code suggests a readable colour and keeps the rest of the style", () => {
   assert.ok(!checkup.fixedPage().querySelector("p").getAttribute("style").includes("#aaa"));
 });
 
+test("warns when scripts build the page, and only then", () => {
+  const shell = open('<html lang="en"><head><title>App</title><script src="/app.js"></script></head><body><div id="root"></div></body></html>');
+  assert.match(shell.state().warning, /almost no text/);
+  assert.match(shell.report(), /almost no text/);
+  assert.equal(open(TEA).state().warning, undefined);
+});
+
 test("both samples can reach 100", async () => {
   const checkup = open(await read("../samples/flat-listing.html"));
   const words = { missing_alt_text: "Living room with a balcony door", empty_h1: "Flat 4B, Hillside Court", missing_lang: "en", poor_link_text: "Floor plan of flat 4B", missing_meta_description: "Three-bedroom flat on the fourth floor with a south-facing balcony, lift and generator." };

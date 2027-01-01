@@ -113,6 +113,8 @@ class Page {
     byId("summary").textContent = checkup.issues.length
       ? `${checkup.issues.length} ${checkup.issues.length === 1 ? "problem" : "problems"} found. ${waiting} ${waiting === 1 ? "fix is" : "fixes are"} waiting for your decision.`
       : "None of the six checks found a problem on this page.";
+    byId("script-note").hidden = !checkup.note;
+    byId("script-note").textContent = checkup.note;
     byId("recorded").hidden = checkup.sample !== "tea_house" || checkup.issues.some((issue) => issue.fix && issue.fix.author !== "code");
     byId("download-html").hidden = !checkup.issues.some((issue) => issue.status === "accepted");
     byId("issues").replaceChildren(...checkup.issues.map((issue) => this.card(issue)));
