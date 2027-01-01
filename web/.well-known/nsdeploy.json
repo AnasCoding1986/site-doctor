@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "site_doctor",
+      "front_man": "site_doctor",
+      "aliases": [
+        "site_doctor"
+      ],
+      "url": "site_doctor"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

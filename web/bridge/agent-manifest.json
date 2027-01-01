@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "site_doctor"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

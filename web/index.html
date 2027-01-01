@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Doctor: website check-ups where a person decides</title>
+  <meta name="description" content="Find accessibility and search problems on a web page, get suggested fixes from AI agents in your browser, and decide which ones to keep.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the check-up</a>
+  <header class="top">
+    <p class="brand"><img src="favicon.svg" alt="" width="28" height="28"> Site Doctor</p>
+    <nav aria-label="Page">
+      <a href="#assistant">Ask the agents</a>
+      <a href="#how">How it works</a>
+      <a href="#agents">For agent sites</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <h1>AI suggests the fix. You decide if it is true.</h1>
+      <p>Site Doctor finds problems that hide a web page from screen readers and search engines. Its agents suggest the words to fix them, and point out any word your page never said.</p>
+    </section>
+
+    <section class="start" aria-labelledby="start-heading">
+      <h2 id="start-heading">Check a page</h2>
+      <form id="address-form">
+        <label for="address">Web address</label>
+        <div class="row">
+          <input id="address" type="text" inputmode="url" autocomplete="url" placeholder="example.com">
+          <button type="submit">Check page</button>
+        </div>
+      </form>
+      <p class="samples">Or try a sample:
+        <button type="button" class="link" id="sample-tea">Tea shop</button>
+        <button type="button" class="link" id="sample-flat">Flat listing</button>
+      </p>
+      <details>
+        <summary>Paste HTML instead</summary>
+        <form id="paste-form">
+          <label for="paste">The page's HTML</label>
+          <textarea id="paste" rows="6" spellcheck="false"></textarea>
+          <button type="submit">Check this HTML</button>
+        </form>
+      </details>
+      <p id="message" role="status"></p>
+    </section>
+
+    <section id="result" class="result" aria-labelledby="result-heading" hidden>
+      <div class="result-head">
+        <div>
+          <h2 id="result-heading" tabindex="-1">Check-up</h2>
+          <p id="result-address" class="address"></p>
+        </div>
+        <dl class="scores">
+          <div><dt>Now</dt><dd id="score-before"></dd></div>
+          <div><dt>With accepted fixes</dt><dd id="score-after"></dd></div>
+        </dl>
+      </div>
+      <p id="summary"></p>
+      <p id="recorded" class="recorded" hidden>
+        No AI key? <button type="button" class="link" id="recorded-button">Show fixes from a recorded run</button>
+        on this page, written by Gemini on 29 December 2026.
+        <a href="https://github.com/AnasCoding1986/site-doctor/actions/runs/52557658005">See that run</a>
+      </p>
+      <ol id="issues" class="issues"></ol>
+      <div class="actions">
+        <button type="button" id="download-html">Download corrected page</button>
+        <button type="button" id="download-report" class="plain">Download report</button>
+        <button type="button" id="start-over" class="plain">Start over</button>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Site Doctor agents</h2>
+      <p>Ask them to check a page, explain a problem in plain words, or write the fixes. One agent writes, a second one looks for claims your page never made, and you accept or refuse.</p>
+      <p class="assistant-note">The agents run in this browser tab. Your messages and the checked page's text go to the AI provider you choose in the settings below, and nowhere else.</p>
+      <p id="assistant-status" role="status">Connecting the agents… If this message stays, they could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="settings"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <dl class="how">
+        <div><dt>Code finds the problems</dt><dd>Six checks for missing alt text, headings, descriptions, language, clear links and contrast. The same page always gets the same score.</dd></div>
+        <div><dt>Agents only write words</dt><dd>They never write HTML. Code puts the words in the one place the problem is about, so a fix cannot change a link address or add a script.</dd></div>
+        <div><dt>New claims are marked</dt><dd>In a real run, a model called a tea shop "famous". The page never said so. Site Doctor now marks every new word before you decide.</dd></div>
+        <div><dt>A person decides</dt><dd>Nothing enters the corrected page until you accept it. The page is then checked again, so the new score is measured, not promised.</dd></div>
+      </dl>
+      <p>Limits: it reads the HTML a site sends, not what scripts add later. The agents cannot see pictures, so check every alt text yourself. Passing these checks does not prove WCAG compliance.</p>
+    </section>
+
+    <section id="agents" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">For agent sites</h2>
+      <p>Any open agentic website can ask Site Doctor for a check-up. Add this network address to your agent's tools. It shares one action, <code>check_page</code>, which only reads.</p>
+      <p><code id="network-url"></code></p>
+      <p>Want a check on every push instead? Use the <a href="https://github.com/AnasCoding1986/site-doctor#use-it-as-a-github-action">Site Doctor GitHub Action</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by Azizul Rabby Chowdhury. <a href="https://github.com/AnasCoding1986/site-doctor">Open source, MIT licence</a>. The agents run on the open agentic web runtime.</p>
+  </footer>
+</body>
+</html>

@@ -39,6 +39,10 @@ The model can still get facts wrong. In the same run it called the shop's tea "f
 | Missing page language | Medium |
 | Low contrast, when an inline style sets both colours in hex | Medium |
 
+## Website with agents in the browser
+
+[`web/`](web/) holds a second version, made for the Open Agentic Web Challenge. Three agents run in the visitor's browser: one talks, one writes the fixes and one looks for claims the page never made.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/) and a [Gemini API key](https://aistudio.google.com/apikey).

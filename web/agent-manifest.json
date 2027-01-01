@@ -1,0 +1,81 @@
+{
+  "brand": "Site Doctor",
+  "networks": [
+    {
+      "name": "site_doctor",
+      "front_man": "site_doctor",
+      "hocon": "./site_doctor.network.json",
+      "description": "Checks a web page for accessibility and search problems, suggests the words to fix them, and lets you decide.",
+      "tags": [
+        "accessibility",
+        "seo",
+        "human-in-the-loop"
+      ],
+      "sample_queries": [
+        "Check the tea shop sample and tell me what matters most",
+        "Write fixes for every problem on the page",
+        "Does any suggested fix say something my page does not?",
+        "Accept the fixes for the heading and the page language",
+        "Can you publish the corrected page to my website?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "site_doctor",
+    "front_man": "site_doctor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d5b53"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "site_doctor",
+        "front_man": "site_doctor",
+        "aliases": [
+          "site_doctor"
+        ],
+        "url": "site_doctor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_checkup",
+      "check_page",
+      "suggest_fixes",
+      "flag_fix",
+      "accept_fixes"
+    ]
+  }
+}

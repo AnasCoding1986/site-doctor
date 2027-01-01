@@ -15,6 +15,19 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv run --frozen pytest
 
+  website:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+
   action:
     runs-on: ubuntu-latest
     steps:

@@ -13,3 +13,7 @@ wheels/
 .env
 site_doctor_report.*
 site-doctor-report/
+
+# Website
+node_modules/
+.vercel/
